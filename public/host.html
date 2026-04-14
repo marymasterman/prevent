@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Host — Prevent!</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <main>
+    <!-- Lobby -->
+    <section id="lobby">
+      <h1>Prevent!</h1>
+      <p class="small">USPSTF preventative medicine quiz</p>
+      <div class="card pin-card">
+        <div class="pin-label">Join at <strong id="origin">this server</strong> with the PIN</div>
+        <div class="pin-number" id="pin">------</div>
+        <div class="small" style="color:#666">Players: <span id="playerCount">0</span></div>
+        <button class="btn btn-big" id="startBtn" disabled style="background:var(--k-green)">Start game</button>
+      </div>
+      <div class="players-list" id="playersList"></div>
+    </section>
+
+    <!-- Question -->
+    <section id="questionView" hidden>
+      <div class="question-wrap">
+        <div class="qmeta">
+          <span id="qIndex">Question 1 / 10</span>
+          <div class="answered-count"><span id="answeredCount">0</span> / <span id="totalPlayers">0</span> answered</div>
+          <div class="timer" id="timer">20</div>
+        </div>
+        <div class="question-card" id="qText">...</div>
+        <div class="answers" id="answers"></div>
+      </div>
+    </section>
+
+    <!-- Results -->
+    <section id="resultsView" hidden>
+      <h2 id="resultTitle">Question results</h2>
+      <div class="banner correct" id="correctBanner">Correct answer: <span id="correctText"></span></div>
+      <div class="card">
+        <p id="explanation" style="font-weight:700;margin:0 0 12px"></p>
+        <p class="small" style="color:#555;margin:0" id="citation"></p>
+      </div>
+      <h3>Leaderboard</h3>
+      <div class="leaderboard" id="leaderboard"></div>
+      <div class="row-actions">
+        <button class="btn btn-big" id="nextBtn" style="background:var(--k-green);max-width:320px">Next question</button>
+      </div>
+    </section>
+
+    <!-- Game over -->
+    <section id="gameOverView" hidden>
+      <h1>Game over!</h1>
+      <div class="leaderboard" id="finalLeaderboard"></div>
+      <div class="row-actions">
+        <a class="btn btn-big" href="/host.html" style="max-width:320px">Play again</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const COLORS = ['red', 'blue', 'yellow', 'green'];
+    const SHAPES = ['▲', '◆', '●', '■'];
+
+    const $ = (id) => document.getElementById(id);
+    const socket = io();
+
+    document.getElementById('origin').textContent = location.host;
+
+    let timerInterval = null;
+
+    socket.emit('host:create', (data) => {
+      $('pin').textContent = data.pin;
+      document.title = `Host ${data.pin} — Prevent!`;
+    });
+
+    socket.on('lobby:update', ({ players }) => {
+      $('playerCount').textContent = players.length;
+      $('totalPlayers').textContent = players.length;
+      $('playersList').innerHTML = players.map(p =>
+        `<div class="player-chip">${escapeHtml(p.nickname)}</div>`).join('');
+      $('startBtn').disabled = players.length === 0;
+    });
+
+    $('startBtn').onclick = () => socket.emit('host:start');
+    $('nextBtn').onclick = () => socket.emit('host:next');
+
+    socket.on('question:show', (q) => {
+      show('questionView');
+      $('qIndex').textContent = `Question ${q.index + 1} / ${q.total}`;
+      $('qText').textContent = q.q;
+      $('answeredCount').textContent = '0';
+      $('answers').innerHTML = q.choices.map((c, i) =>
+        `<div class="answer" data-color="${COLORS[i]}">
+           <div class="shape">${SHAPES[i]}</div>
+           <div>${escapeHtml(c)}</div>
+         </div>`).join('');
+      startTimer(q.timeLimit);
+    });
+
+    socket.on('host:answer-progress', ({ answered, total }) => {
+      $('answeredCount').textContent = answered;
+      $('totalPlayers').textContent = total;
+    });
+
+    socket.on('question:end', ({ correct, explanation, citation, leaderboard, isLast }) => {
+      stopTimer();
+      show('resultsView');
+      $('correctText').textContent = `${SHAPES[correct]}  ${currentChoices()[correct] || ''}`;
+      $('explanation').textContent = explanation;
+      $('citation').textContent = citation;
+      renderLeaderboard('leaderboard', leaderboard);
+      $('nextBtn').textContent = isLast ? 'Show final results' : 'Next question';
+    });
+
+    socket.on('game:over', ({ leaderboard }) => {
+      stopTimer();
+      show('gameOverView');
+      renderLeaderboard('finalLeaderboard', leaderboard);
+    });
+
+    socket.on('game:ended', ({ reason }) => {
+      alert(reason || 'Game ended.');
+      location.href = '/';
+    });
+
+    function currentChoices() {
+      return [...document.querySelectorAll('#answers .answer div:last-child')].map(el => el.textContent);
+    }
+
+    function renderLeaderboard(id, list) {
+      $(id).innerHTML = list.map((p, i) =>
+        `<div class="row"><span>${i + 1}. ${escapeHtml(p.nickname)}</span><span>${p.score} pts</span></div>`
+      ).join('') || `<div class="row"><span>No players</span><span></span></div>`;
+    }
+
+    function startTimer(seconds) {
+      let remaining = seconds;
+      $('timer').textContent = remaining;
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        remaining -= 1;
+        $('timer').textContent = Math.max(0, remaining);
+        if (remaining <= 0) clearInterval(timerInterval);
+      }, 1000);
+    }
+    function stopTimer() { clearInterval(timerInterval); }
+
+    function show(sectionId) {
+      ['lobby','questionView','resultsView','gameOverView'].forEach(id => {
+        $(id).hidden = (id !== sectionId);
+      });
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      })[c]);
+    }
+  </script>
+</body>
+</html>

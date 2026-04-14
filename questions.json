@@ -1,0 +1,77 @@
+{
+  "title": "Preventative Medicine Kahoot (Family Medicine Residents)",
+  "description": "Questions drawn from USPSTF A/B grade recommendations. All citations link to the original recommendation statement on USPreventiveServicesTaskforce.org.",
+  "timePerQuestion": 20,
+  "questions": [
+    {
+      "q": "At what age does the USPSTF recommend starting biennial screening mammography for women at average risk?",
+      "choices": ["30", "40", "50", "65"],
+      "correct": 1,
+      "explanation": "In April 2024, the USPSTF updated its recommendation to biennial screening mammography for women aged 40 to 74 (Grade B).",
+      "citation": "USPSTF. Breast Cancer: Screening. April 2024. https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/breast-cancer-screening"
+    },
+    {
+      "q": "The USPSTF recommends screening for colorectal cancer beginning at what age in average-risk adults?",
+      "choices": ["40", "45", "50", "55"],
+      "correct": 1,
+      "explanation": "Grade B recommendation to start at age 45; Grade A from 50 to 75.",
+      "citation": "USPSTF. Colorectal Cancer: Screening. May 2021. https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/colorectal-cancer-screening"
+    },
+    {
+      "q": "Annual low-dose CT lung cancer screening is recommended for adults 50–80 with which smoking history?",
+      "choices": ["10 pack-years, current smoker", "20 pack-years, currently smoke or quit within 15 years", "30 pack-years, current smoker only", "Any smoking history"],
+      "correct": 1,
+      "explanation": "Grade B recommendation; discontinue once the person has not smoked for 15 years or has a condition that limits life expectancy or curative lung surgery.",
+      "citation": "USPSTF. Lung Cancer: Screening. March 2021. https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/lung-cancer-screening"
+    },
+    {
+      "q": "USPSTF recommends screening for prediabetes and type 2 diabetes in asymptomatic adults with overweight or obesity in which age range?",
+      "choices": ["18–70", "35–70", "45–75", "40–65"],
+      "correct": 1,
+      "explanation": "Grade B recommendation; clinicians should offer or refer patients with prediabetes to effective preventive interventions.",
+      "citation": "USPSTF. Prediabetes and Type 2 Diabetes: Screening. August 2021. https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/screening-for-prediabetes-and-type-2-diabetes"
+    },
+    {
+      "q": "Recommended daily folic acid supplementation for persons planning or able to become pregnant?",
+      "choices": ["100–200 mcg", "400–800 mcg", "1–2 mg", "Not routinely recommended"],
+      "correct": 1,
+      "explanation": "Grade A recommendation to prevent neural tube defects.",
+      "citation": "USPSTF. Folic Acid Supplementation to Prevent Neural Tube Defects. August 2023. https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/folic-acid-for-the-prevention-of-neural-tube-defects-preventive-medication"
+    },
+    {
+      "q": "Low-dose aspirin for preeclampsia prevention in pregnancy at high risk — what dose, starting when?",
+      "choices": ["81 mg/day after 12 weeks", "325 mg/day from conception", "162 mg/day in the 3rd trimester", "40 mg/day from week 20"],
+      "correct": 0,
+      "explanation": "Grade B recommendation for pregnant persons at high risk for preeclampsia.",
+      "citation": "USPSTF. Aspirin Use to Prevent Preeclampsia. September 2021. https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/aspirin-use-to-prevent-preeclampsia-and-related-morbidity-and-mortality-preventive-medication"
+    },
+    {
+      "q": "At what age range does USPSTF recommend screening all adolescents and adults for HIV?",
+      "choices": ["13–60", "15–65", "18–75", "21–65"],
+      "correct": 1,
+      "explanation": "Grade A recommendation; younger and older patients at increased risk should also be screened.",
+      "citation": "USPSTF. HIV Infection: Screening. June 2019. https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/human-immunodeficiency-virus-hiv-infection-screening"
+    },
+    {
+      "q": "For primary CVD prevention with statins, USPSTF recommends adults 40–75 with ≥1 risk factor AND a 10-year CVD risk of at least:",
+      "choices": ["≥5%", "≥7.5%", "≥10%", "≥15%"],
+      "correct": 2,
+      "explanation": "Grade B recommendation; risk factors include dyslipidemia, diabetes, hypertension, or smoking.",
+      "citation": "USPSTF. Statin Use for the Primary Prevention of CVD in Adults. August 2022. https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/statin-use-in-adults-preventive-medication"
+    },
+    {
+      "q": "One-time abdominal aortic aneurysm (AAA) screening with ultrasonography is recommended for:",
+      "choices": ["All men ≥65", "Men 65–75 who have ever smoked", "All adults ≥60", "Women 65–75 with smoking history"],
+      "correct": 1,
+      "explanation": "Grade B recommendation for men 65–75 who have ever smoked; selective offer for men of the same age who never smoked (Grade C).",
+      "citation": "USPSTF. Abdominal Aortic Aneurysm: Screening. December 2019. https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/abdominal-aortic-aneurysm-screening"
+    },
+    {
+      "q": "For cervical cancer screening in women 30–65, which strategy is endorsed by USPSTF?",
+      "choices": ["Annual cytology", "Cytology q3y, OR hrHPV q5y, OR cotesting q5y", "Cotesting annually", "hrHPV every 10 years"],
+      "correct": 1,
+      "explanation": "For ages 21–29, cytology every 3 years (Grade A).",
+      "citation": "USPSTF. Cervical Cancer: Screening. August 2018. https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/cervical-cancer-screening"
+    }
+  ]
+}

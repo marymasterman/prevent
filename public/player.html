@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Play — Prevent!</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <main>
+    <!-- Step 1: Enter PIN -->
+    <section id="pinStep">
+      <h1>Prevent!</h1>
+      <div class="card">
+        <label class="small" style="color:#666">Game PIN</label>
+        <input id="pinInput" type="text" inputmode="numeric" maxlength="6" placeholder="123456" />
+        <button class="btn btn-big" id="pinBtn">Enter</button>
+        <div class="error" id="pinError" hidden></div>
+      </div>
+    </section>
+
+    <!-- Step 2: Enter nickname -->
+    <section id="nicknameStep" hidden>
+      <h1>Nickname</h1>
+      <div class="card">
+        <input id="nicknameInput" type="text" maxlength="20" placeholder="Dr. Awesome" />
+        <button class="btn btn-big" id="nicknameBtn">OK, go!</button>
+        <div class="error" id="nicknameError" hidden></div>
+      </div>
+    </section>
+
+    <!-- Step 3: Waiting for host -->
+    <section id="waitStep" hidden>
+      <h2>You're in, <span id="youName"></span>!</h2>
+      <p class="small">Watch the host screen. The first question is coming up.</p>
+    </section>
+
+    <!-- Step 4: Answering -->
+    <section id="answerStep" hidden>
+      <div class="qmeta" style="max-width:520px">
+        <span id="pQIndex">Question 1</span>
+        <div class="timer" id="pTimer">20</div>
+      </div>
+      <p class="small" id="pQHint">Pick the matching shape on the host screen.</p>
+      <div class="player-answers" id="pAnswers"></div>
+    </section>
+
+    <!-- Step 5: Answered, waiting -->
+    <section id="answeredStep" hidden>
+      <h2 id="answeredMsg">Answer locked in</h2>
+      <p class="small">Waiting for everyone else...</p>
+    </section>
+
+    <!-- Step 6: Question results -->
+    <section id="resultStep" hidden>
+      <div class="banner" id="resultBanner">...</div>
+      <p class="small">Look up — leaderboard on the host screen.</p>
+    </section>
+
+    <!-- Step 7: Game over -->
+    <section id="doneStep" hidden>
+      <h1>Game over!</h1>
+      <p class="small">Thanks for playing!</p>
+      <a class="btn btn-big" href="/player.html" style="max-width:320px">Play again</a>
+    </section>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const COLORS = ['red', 'blue', 'yellow', 'green'];
+    const SHAPES = ['▲', '◆', '●', '■'];
+
+    const $ = (id) => document.getElementById(id);
+    const socket = io();
+    let pin = '';
+    let nickname = '';
+    let timerInterval = null;
+
+    $('pinBtn').onclick = () => {
+      pin = $('pinInput').value.trim();
+      if (!/^\d{6}$/.test(pin)) return showError('pinError', 'Enter a 6-digit PIN.');
+      show('nicknameStep');
+    };
+    $('pinInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('pinBtn').click(); });
+
+    $('nicknameBtn').onclick = () => {
+      const name = $('nicknameInput').value.trim();
+      if (!name) return showError('nicknameError', 'Enter a nickname.');
+      socket.emit('player:join', { pin, nickname: name }, (res) => {
+        if (res.error) return showError('nicknameError', res.error);
+        nickname = res.nickname;
+        $('youName').textContent = nickname;
+        show('waitStep');
+      });
+    };
+    $('nicknameInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('nicknameBtn').click(); });
+
+    socket.on('question:show', (q) => {
+      show('answerStep');
+      $('pQIndex').textContent = `Question ${q.index + 1} / ${q.total}`;
+      $('pAnswers').innerHTML = q.choices.map((c, i) =>
+        `<button class="answer" data-color="${COLORS[i]}" data-i="${i}">
+           <div class="shape">${SHAPES[i]}</div>
+         </button>`).join('');
+      [...document.querySelectorAll('#pAnswers .answer')].forEach(btn => {
+        btn.onclick = () => {
+          const i = Number(btn.dataset.i);
+          socket.emit('player:answer', { choice: i });
+          [...document.querySelectorAll('#pAnswers .answer')].forEach(b => b.disabled = true);
+        };
+      });
+      startTimer(q.timeLimit);
+    });
+
+    socket.on('player:answer-ack', ({ correct }) => {
+      stopTimer();
+      $('answeredMsg').textContent = 'Answer locked in';
+      show('answeredStep');
+    });
+
+    socket.on('question:end', ({ correct, explanation, citation }) => {
+      stopTimer();
+      show('resultStep');
+      const banner = $('resultBanner');
+      banner.className = 'banner';
+      banner.textContent = `Correct answer: ${SHAPES[correct]} — ${explanation}`;
+    });
+
+    socket.on('game:over', () => {
+      stopTimer();
+      show('doneStep');
+    });
+
+    socket.on('game:ended', ({ reason }) => {
+      alert(reason || 'Game ended.');
+      location.href = '/';
+    });
+
+    function startTimer(seconds) {
+      let remaining = seconds;
+      $('pTimer').textContent = remaining;
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        remaining -= 1;
+        $('pTimer').textContent = Math.max(0, remaining);
+        if (remaining <= 0) clearInterval(timerInterval);
+      }, 1000);
+    }
+    function stopTimer() { clearInterval(timerInterval); }
+
+    function show(id) {
+      ['pinStep','nicknameStep','waitStep','answerStep','answeredStep','resultStep','doneStep']
+        .forEach(s => { $(s).hidden = (s !== id); });
+    }
+
+    function showError(id, msg) {
+      const el = $(id);
+      el.textContent = msg;
+      el.hidden = false;
+      setTimeout(() => { el.hidden = true; }, 3000);
+    }
+  </script>
+</body>
+</html>
